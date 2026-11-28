@@ -11,13 +11,16 @@ import SwiftUI
 class MenuBarController: NSObject, ObservableObject {
     let displayManager = DisplayManager()
     @Published private(set) var launchAtStartupEnabled = false
+    @Published private(set) var availableUpdate: AvailableUpdate?
 
     private let popover = NSPopover()
     private weak var statusButton: NSStatusBarButton?
+    private let updateChecker = UpdateChecker()
 
     override init() {
         super.init()
         launchAtStartupEnabled = isLaunchAtStartupEnabled()
+        checkForUpdate()
     }
 
     func configureStatusItem(_ statusItem: NSStatusItem) {
@@ -43,6 +46,7 @@ class MenuBarController: NSObject, ObservableObject {
         }
 
         launchAtStartupEnabled = isLaunchAtStartupEnabled()
+        checkForUpdate()
 
         guard let button = statusButton else { return }
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
@@ -72,6 +76,21 @@ class MenuBarController: NSObject, ObservableObject {
 
     func quit() {
         NSApplication.shared.terminate(nil)
+    }
+
+    // MARK: - Update notice
+
+    /// Throttled by UpdateChecker, so it its cheap to call when the popover opens.
+    private func checkForUpdate() {
+        updateChecker.checkIfNeeded { [weak self] update in
+            self?.availableUpdate = update
+        }
+    }
+
+    func openAvailableUpdate() {
+        guard let availableUpdate else { return }
+        NSWorkspace.shared.open(availableUpdate.url)
+        closePopover()
     }
 
     // MARK: - Launch at startup helpers

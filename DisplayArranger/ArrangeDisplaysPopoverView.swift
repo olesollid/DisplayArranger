@@ -21,9 +21,21 @@ struct ArrangeDisplaysPopoverView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Arrange Displays")
-                .font(.system(size: 21, weight: .semibold))
-                .foregroundStyle(.white)
+            HStack(alignment: .firstTextBaseline) {
+                Text("Arrange Displays")
+                    .font(.system(size: 21, weight: .semibold))
+                    .foregroundStyle(.white)
+
+                Spacer()
+
+                if let update = controller.availableUpdate {
+                    UpdateBadge(version: update.version) {
+                        controller.openAvailableUpdate()
+                    }
+                    .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: controller.availableUpdate)
 
             Text("To rearrange displays, drag them to the desired position.")
                 .font(.system(size: 13))
@@ -512,6 +524,38 @@ private struct SnapButton: View {
         .animation(.easeOut(duration: 0.12), value: isHovered)
         .help(label)
         .accessibilityLabel(label)
+    }
+}
+
+/// Small pill in the header announcing updayes
+private struct UpdateBadge: View {
+    let version: String
+    let action: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(.system(size: 11, weight: .semibold))
+                Text("Version \(version) available")
+                    .font(.system(size: 12, weight: .medium))
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 4)
+            .background(
+                // #25b3a0
+                Capsule().fill(Color(red: 0x25 / 255, green: 0xB3 / 255, blue: 0xA0 / 255).opacity(isHovered ? 1 : 0.85))
+            )
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .animation(.easeOut(duration: 0.12), value: isHovered)
+        .help("Open the release page on GitHub")
+        .accessibilityLabel("Version \(version) available. Open the release page on GitHub.")
     }
 }
 
