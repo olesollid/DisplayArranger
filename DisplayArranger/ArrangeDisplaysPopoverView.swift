@@ -32,22 +32,7 @@ struct ArrangeDisplaysPopoverView: View {
             arrangementCanvas
 
             HStack {
-                Button("Quit") {
-                    controller.quit()
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
-
-                Toggle(
-                    "Run at startup",
-                    isOn: Binding(
-                        get: { controller.launchAtStartupEnabled },
-                        set: { controller.setLaunchAtStartup(enabled: $0) }
-                    )
-                )
-                .toggleStyle(.checkbox)
-                .font(.system(size: 13))
-                .foregroundStyle(.white)
+                settingsMenu
 
                 Spacer()
 
@@ -91,6 +76,43 @@ struct ArrangeDisplaysPopoverView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
             refreshLayout()
         }
+    }
+
+    /// Gear button holding the app settings and quit
+    private var settingsMenu: some View {
+        Menu {
+            Toggle(
+                "Run at Startup",
+                isOn: Binding(
+                    get: { controller.launchAtStartupEnabled },
+                    set: { controller.setLaunchAtStartup(enabled: $0) }
+                )
+            )
+
+            Toggle(
+                "Restore Layouts Automatically",
+                isOn: Binding(
+                    get: { controller.restoreAutomaticallyEnabled },
+                    set: { controller.setRestoreAutomatically(enabled: $0) }
+                )
+            )
+
+            Divider()
+
+            Button("Quit DisplayArranger") {
+                controller.quit()
+            }
+            .keyboardShortcut("q")
+        } label: {
+            Image(systemName: "gearshape")
+        }
+        .menuStyle(.button)
+        .buttonStyle(.bordered)
+        .menuIndicator(.hidden)
+        .controlSize(.regular)
+        .fixedSize()
+        .help("Settings")
+        .accessibilityLabel("Settings")
     }
 
     private var arrangementCanvas: some View {

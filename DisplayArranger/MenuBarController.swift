@@ -11,13 +11,26 @@ import SwiftUI
 class MenuBarController: NSObject, ObservableObject {
     let displayManager = DisplayManager()
     @Published private(set) var launchAtStartupEnabled = false
+    @Published private(set) var restoreAutomaticallyEnabled: Bool
+
+    private static let restoreAutomaticallyKey = "restoreLayoutsAutomatically"
+    private lazy var layoutRestorer = LayoutRestorer(displayManager: displayManager) { [weak self] in
+        self?.restoreAutomaticallyEnabled ?? false
+    }
 
     private let popover = NSPopover()
     private weak var statusButton: NSStatusBarButton?
 
     override init() {
+        UserDefaults.standard.register(defaults: [Self.restoreAutomaticallyKey: true])
+        restoreAutomaticallyEnabled = UserDefaults.standard.bool(forKey: Self.restoreAutomaticallyKey)
         super.init()
         launchAtStartupEnabled = isLaunchAtStartupEnabled()
+    }
+
+    /// Starts remembering arrangements and restoring them when displays reconnect.
+    func startLayoutRestoring() {
+        layoutRestorer.start()
     }
 
     func configureStatusItem(_ statusItem: NSStatusItem) {
@@ -54,6 +67,7 @@ class MenuBarController: NSObject, ObservableObject {
 
     func apply(_ displays: [DisplayInfo]) {
         displayManager.apply(displays)
+        layoutRestorer.userDidApply()
     }
 
     func currentLayout() -> DisplayLayoutSnapshot? {
@@ -68,6 +82,14 @@ class MenuBarController: NSObject, ObservableObject {
         }
 
         launchAtStartupEnabled = isLaunchAtStartupEnabled()
+    }
+
+    func setRestoreAutomatically(enabled: Bool) {
+        restoreAutomaticallyEnabled = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.restoreAutomaticallyKey)
+        if enabled {
+            layoutRestorer.restoreNow()
+        }
     }
 
     func quit() {

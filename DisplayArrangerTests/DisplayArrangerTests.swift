@@ -6,6 +6,7 @@
 //
 
 import CoreGraphics
+import Foundation
 import Testing
 @testable import DisplayArranger
 
@@ -79,5 +80,98 @@ struct DisplayArrangementTests {
         for other in displays where other.id != 3 {
             #expect(!DisplayArrangement.overlaps(frame, other.frame))
         }
+    }
+}
+
+struct LayoutMemoryTests {
+    let mac = DisplayIdentity(vendor: 0x610, model: 1, serial: 0)
+    let ipad = DisplayIdentity(vendor: 0x610, model: 2, serial: 0)
+    let monitor = DisplayIdentity(vendor: 0x10AC, model: 3, serial: 42)
+
+    func display(_ id: CGDirectDisplayID, _ identity: DisplayIdentity?, primary: Bool = false,
+                 at origin: CGPoint, size: CGSize = CGSize(width: 1000, height: 800)) -> DisplayInfo {
+        DisplayInfo(id: id, name: "\(id)", isPrimary: primary,
+                    frame: CGRect(origin: origin, size: size), identity: identity)
+    }
+
+    var main: DisplayInfo { display(1, mac, primary: true, at: .zero) }
+
+    @Test func restoresDisplayThatComesBackWithANewID() {
+        var memory = LayoutMemory()
+        memory.record([main, display(2, ipad, at: CGPoint(x: -1000, y: 0))])
+
+        // The ipad reconnects with a new display ID, placed to the right by mac
+        let reconnected = [main, display(7, ipad, at: CGPoint(x: 1000, y: 0))]
+        let restored = try! #require(memory.restoredLayout(for: reconnected))
+        #expect(restored.first { $0.id == 7 }?.frame.origin == CGPoint(x: -1000, y: 0))
+    }
+
+    @Test func doesNothingWhenAlreadyInPlace() {
+        var memory = LayoutMemory()
+        let layout = [main, display(2, ipad, at: CGPoint(x: -1000, y: 0))]
+        memory.record(layout)
+        #expect(memory.restoredLayout(for: layout) == nil)
+    }
+
+    @Test func doesNothingForUnknownDisplays() {
+        var memory = LayoutMemory()
+        memory.record([main, display(2, ipad, at: CGPoint(x: -1000, y: 0))])
+        #expect(memory.restoredLayout(for: [main, display(3, monitor, at: CGPoint(x: 1000, y: 0))]) == nil)
+    }
+
+    @Test func prefersTheWholeSavedArrangement() {
+        var memory = LayoutMemory()
+        // ipad alone: left. ipad with the monitor: ipad below, monitor left.
+        memory.record([main, display(2, ipad, at: CGPoint(x: -1000, y: 0))])
+        memory.record([main, display(2, ipad, at: CGPoint(x: 0, y: 800)),
+                       display(3, monitor, at: CGPoint(x: -1000, y: 0))])
+
+        let alone = try! #require(memory.restoredLayout(for: [main, display(5, ipad, at: CGPoint(x: 1000, y: 0))]))
+        // The ipads last spot (below) is per display, the ipad-only arrangement wins
+        #expect(alone.first { $0.id == 5 }?.frame.origin == CGPoint(x: -1000, y: 0))
+
+        let both = try! #require(memory.restoredLayout(for: [
+            main, display(5, ipad, at: CGPoint(x: 1000, y: 0)), display(6, monitor, at: CGPoint(x: 2000, y: 0)),
+        ]))
+        #expect(both.first { $0.id == 5 }?.frame.origin == CGPoint(x: 0, y: 800))
+        #expect(both.first { $0.id == 6 }?.frame.origin == CGPoint(x: -1000, y: 0))
+    }
+
+    @Test func fallsBackToEachDisplaysLastSpot() {
+        var memory = LayoutMemory()
+        memory.record([main, display(2, ipad, at: CGPoint(x: -1000, y: 0))])
+        // The monitor is new and stays where macos put it, ipad goes back left
+        let restored = try! #require(memory.restoredLayout(for: [
+            main, display(5, ipad, at: CGPoint(x: 1000, y: 0)), display(6, monitor, at: CGPoint(x: 0, y: 800)),
+        ]))
+        #expect(restored.first { $0.id == 5 }?.frame.origin == CGPoint(x: -1000, y: 0))
+        #expect(restored.first { $0.id == 6 }?.frame.origin == CGPoint(x: 0, y: 800))
+    }
+
+    @Test func refusesToRestoreOntoAnOverlap() {
+        var memory = LayoutMemory()
+        memory.record([main, display(2, ipad, at: CGPoint(x: -1000, y: 0))])
+        // A new monitor already sits where the iPad used to be.
+        #expect(memory.restoredLayout(for: [
+            main, display(5, ipad, at: CGPoint(x: 1000, y: 0)), display(6, monitor, at: CGPoint(x: -1000, y: 0)),
+        ]) == nil)
+    }
+
+    @Test func ignoresDisplaysWithoutIdentity() {
+        var memory = LayoutMemory()
+        memory.record([main, display(2, nil, at: CGPoint(x: -1000, y: 0))])
+        #expect(memory == LayoutMemory())
+    }
+
+    @Test func dropsIdentitiesThatAreNotUnique() {
+        let twins = DisplayIdentity.unique([1: monitor, 2: monitor, 3: ipad])
+        #expect(twins == [3: ipad])
+    }
+
+    @Test func survivesEncoding() throws {
+        var memory = LayoutMemory()
+        memory.record([main, display(2, ipad, at: CGPoint(x: -1000, y: 0))])
+        let decoded = try JSONDecoder().decode(LayoutMemory.self, from: JSONEncoder().encode(memory))
+        #expect(decoded == memory)
     }
 }

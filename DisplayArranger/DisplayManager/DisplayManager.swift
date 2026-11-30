@@ -15,6 +15,9 @@ struct DisplayInfo: Identifiable, Equatable {
     let name: String
     let isPrimary: Bool
     var frame: CGRect
+    /// Stable identity used to remember this display's placement; nil when the
+    /// display can't be told apart from another one
+    var identity: DisplayIdentity? = nil
 }
 
 struct DisplayLayoutSnapshot {
@@ -36,19 +39,21 @@ class DisplayManager {
 
         let names = screenNames()
         let ids = [primary] + externals
+        let identities = DisplayIdentity.identities(for: ids)
         let displays = ids.map { id in
             DisplayInfo(
                 id: id,
                 name: names[id] ?? (id == primary ? "Main Display" : "Display"),
                 isPrimary: id == primary,
-                frame: CGDisplayBounds(id)
+                frame: CGDisplayBounds(id),
+                identity: identities[id]
             )
         }
         return DisplayLayoutSnapshot(displays: displays)
     }
 
     /// Moves every non-primary display to the origin given by its frame,
-    /// in a single configuration transaction.
+    /// in a single configuration transaction
     func apply(_ displays: [DisplayInfo]) {
         var configRef: CGDisplayConfigRef?
         let beginResult = CGBeginDisplayConfiguration(&configRef)
