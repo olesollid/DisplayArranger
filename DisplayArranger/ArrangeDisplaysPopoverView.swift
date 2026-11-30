@@ -32,33 +32,7 @@ struct ArrangeDisplaysPopoverView: View {
             arrangementCanvas
 
             HStack {
-                Button("Quit") {
-                    controller.quit()
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Toggle(
-                        "Run at startup",
-                        isOn: Binding(
-                            get: { controller.launchAtStartupEnabled },
-                            set: { controller.setLaunchAtStartup(enabled: $0) }
-                        )
-                    )
-
-                    Toggle(
-                        "Restore automatically",
-                        isOn: Binding(
-                            get: { controller.restoreAutomaticallyEnabled },
-                            set: { controller.setRestoreAutomatically(enabled: $0) }
-                        )
-                    )
-                    .help("Put displays back where you placed them when they reconnect")
-                }
-                .toggleStyle(.checkbox)
-                .font(.system(size: 13))
-                .foregroundStyle(.white)
+                settingsMenu
 
                 Spacer()
 
@@ -87,7 +61,7 @@ struct ArrangeDisplaysPopoverView: View {
             .animation(.easeOut(duration: 0.15), value: hasChanges)
         }
         .padding(16)
-        .frame(width: 560, height: 405)
+        .frame(width: 560, height: 390)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Color(nsColor: NSColor(calibratedWhite: 0.14, alpha: 0.98)))
@@ -102,6 +76,43 @@ struct ArrangeDisplaysPopoverView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
             refreshLayout()
         }
+    }
+
+    /// Gear button holding the app settings and quit
+    private var settingsMenu: some View {
+        Menu {
+            Toggle(
+                "Run at Startup",
+                isOn: Binding(
+                    get: { controller.launchAtStartupEnabled },
+                    set: { controller.setLaunchAtStartup(enabled: $0) }
+                )
+            )
+
+            Toggle(
+                "Restore Layouts Automatically",
+                isOn: Binding(
+                    get: { controller.restoreAutomaticallyEnabled },
+                    set: { controller.setRestoreAutomatically(enabled: $0) }
+                )
+            )
+
+            Divider()
+
+            Button("Quit DisplayArranger") {
+                controller.quit()
+            }
+            .keyboardShortcut("q")
+        } label: {
+            Image(systemName: "gearshape")
+        }
+        .menuStyle(.button)
+        .buttonStyle(.bordered)
+        .menuIndicator(.hidden)
+        .controlSize(.regular)
+        .fixedSize()
+        .help("Settings")
+        .accessibilityLabel("Settings")
     }
 
     private var arrangementCanvas: some View {

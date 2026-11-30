@@ -43,7 +43,7 @@ class MenuBarController: NSObject, ObservableObject {
 
         popover.behavior = .transient
         popover.animates = true
-        popover.contentSize = NSSize(width: 560, height: 405)
+        popover.contentSize = NSSize(width: 560, height: 390)
         popover.contentViewController = NSHostingController(
             rootView: ArrangeDisplaysPopoverView(controller: self)
         )
