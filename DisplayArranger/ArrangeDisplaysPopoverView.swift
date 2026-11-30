@@ -38,13 +38,24 @@ struct ArrangeDisplaysPopoverView: View {
                 .buttonStyle(.bordered)
                 .controlSize(.regular)
 
-                Toggle(
-                    "Run at startup",
-                    isOn: Binding(
-                        get: { controller.launchAtStartupEnabled },
-                        set: { controller.setLaunchAtStartup(enabled: $0) }
+                VStack(alignment: .leading, spacing: 4) {
+                    Toggle(
+                        "Run at startup",
+                        isOn: Binding(
+                            get: { controller.launchAtStartupEnabled },
+                            set: { controller.setLaunchAtStartup(enabled: $0) }
+                        )
                     )
-                )
+
+                    Toggle(
+                        "Restore automatically",
+                        isOn: Binding(
+                            get: { controller.restoreAutomaticallyEnabled },
+                            set: { controller.setRestoreAutomatically(enabled: $0) }
+                        )
+                    )
+                    .help("Put displays back where you placed them when they reconnect")
+                }
                 .toggleStyle(.checkbox)
                 .font(.system(size: 13))
                 .foregroundStyle(.white)
@@ -76,7 +87,7 @@ struct ArrangeDisplaysPopoverView: View {
             .animation(.easeOut(duration: 0.15), value: hasChanges)
         }
         .padding(16)
-        .frame(width: 560, height: 390)
+        .frame(width: 560, height: 405)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Color(nsColor: NSColor(calibratedWhite: 0.14, alpha: 0.98)))
