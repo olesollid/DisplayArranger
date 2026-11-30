@@ -34,6 +34,7 @@ permissions:
   contents: read
 
 jobs:
+  
   build:
     runs-on: macos-15
     env:
@@ -61,6 +62,19 @@ jobs:
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Building version $VERSION (build $GITHUB_RUN_NUMBER)"
+
+      # Unit tests only
+      - name: Test
+        run: |
+          xcodebuild test \
+            -project "$APP_NAME.xcodeproj" \
+            -scheme "$APP_NAME" \
+            -destination "platform=macOS" \
+            -derivedDataPath build-tests \
+            -only-testing:DisplayArrangerTests \
+            CODE_SIGN_IDENTITY=- \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM=
 
       - name: Build (ad-hoc signed, universal)
         run: |

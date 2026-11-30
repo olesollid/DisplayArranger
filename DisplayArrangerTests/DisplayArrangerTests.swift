@@ -83,6 +83,22 @@ struct DisplayArrangementTests {
     }
 }
 
+struct UpdateCheckerTests {
+    @Test func comparesVersionsNumerically() {
+        #expect(UpdateChecker.isVersion("v0.3.0", newerThan: "0.2.1"))
+        #expect(UpdateChecker.isVersion("0.10.0", newerThan: "0.9.2"))
+        #expect(UpdateChecker.isVersion("1.0", newerThan: "0.9.9"))
+        #expect(UpdateChecker.isVersion("0.2.1.1", newerThan: "0.2.1"))
+    }
+
+    @Test func doesNotAnnounceSameOrOlderVersion() {
+        #expect(!UpdateChecker.isVersion("v0.2.1", newerThan: "0.2.1"))
+        #expect(!UpdateChecker.isVersion("0.2.1", newerThan: "0.2.1.0"))
+        #expect(!UpdateChecker.isVersion("0.2.0", newerThan: "0.2.1"))
+        #expect(!UpdateChecker.isVersion("v0.2.1-beta", newerThan: "0.2.1"))
+    }
+}
+
 struct LayoutMemoryTests {
     let mac = DisplayIdentity(vendor: 0x610, model: 1, serial: 0)
     let ipad = DisplayIdentity(vendor: 0x610, model: 2, serial: 0)

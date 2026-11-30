@@ -11,6 +11,7 @@ import SwiftUI
 class MenuBarController: NSObject, ObservableObject {
     let displayManager = DisplayManager()
     @Published private(set) var launchAtStartupEnabled = false
+    @Published private(set) var availableUpdate: AvailableUpdate?
     @Published private(set) var restoreAutomaticallyEnabled: Bool
 
     private static let restoreAutomaticallyKey = "restoreLayoutsAutomatically"
@@ -20,12 +21,14 @@ class MenuBarController: NSObject, ObservableObject {
 
     private let popover = NSPopover()
     private weak var statusButton: NSStatusBarButton?
+    private let updateChecker = UpdateChecker()
 
     override init() {
         UserDefaults.standard.register(defaults: [Self.restoreAutomaticallyKey: true])
         restoreAutomaticallyEnabled = UserDefaults.standard.bool(forKey: Self.restoreAutomaticallyKey)
         super.init()
         launchAtStartupEnabled = isLaunchAtStartupEnabled()
+        checkForUpdate()
     }
 
     /// Starts remembering arrangements and restoring them when displays reconnect.
@@ -56,6 +59,7 @@ class MenuBarController: NSObject, ObservableObject {
         }
 
         launchAtStartupEnabled = isLaunchAtStartupEnabled()
+        checkForUpdate()
 
         guard let button = statusButton else { return }
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
@@ -94,6 +98,21 @@ class MenuBarController: NSObject, ObservableObject {
 
     func quit() {
         NSApplication.shared.terminate(nil)
+    }
+
+    // MARK: - Update notice
+
+    /// Throttled by UpdateChecker, so it its cheap to call when the popover opens.
+    private func checkForUpdate() {
+        updateChecker.checkIfNeeded { [weak self] update in
+            self?.availableUpdate = update
+        }
+    }
+
+    func openAvailableUpdate() {
+        guard let availableUpdate else { return }
+        NSWorkspace.shared.open(availableUpdate.url)
+        closePopover()
     }
 
     // MARK: - Launch at startup helpers
