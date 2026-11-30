@@ -25,6 +25,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         menuController.configureStatusItem(statusItem)
+        menuController.startLayoutRestoring()
 
         // Observer for screenchanges
         NotificationCenter.default.addObserver(
