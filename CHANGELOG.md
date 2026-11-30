@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/olesollid/DisplayArranger/compare/v0.2.1...v0.3.0) (2026-11-30)
+
+
+### Features
+
+* Now notifies user when an update is available ([#15](https://github.com/olesollid/DisplayArranger/issues/15)) ([4784e5c](https://github.com/olesollid/DisplayArranger/commit/4784e5c3bbb0f1f3a6feee821f8938c2b7601906))
+* Remember display layouts and restore them on reconnect ([#16](https://github.com/olesollid/DisplayArranger/issues/16)) ([2d808af](https://github.com/olesollid/DisplayArranger/commit/2d808afe4fda217ade0754a9705a086e8c073c36))
+
 ## [0.2.1](https://github.com/olesollid/DisplayArranger/compare/v0.2.0...v0.2.1) (2026-11-28)
 
 
