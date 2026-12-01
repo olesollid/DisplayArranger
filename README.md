@@ -14,11 +14,12 @@
 - **Quick-snap buttons**: hover a display and click ↑ ↓ ← → to place it centred on that side of the main display.
 - **Real wallpapers**: each display in the preview shows its own desktop picture.
 - **Preview before applying**: a dashed outline shows where a drag will land, and the old position stays outlined until you click **Apply** or **Reset**.
+- **Remembers your layout**: when a display or Sidecar iPad reconnects and macOS has forgotten where it was, DisplayArranger puts it back. Each combination of displays gets its own saved layout, so your iPad can sit on the left at your desk and below your laptop on the go. On by default, turn it off with **Restore Layouts Automatically** in the settings menu.
 - **Up to four displays**: the main display plus three more, including Sidecar.
 - **Stays out of the way**: lives in the menu bar with no Dock icon, and only appears while more than one display is connected.
-- **Run at startup**: optional, off by default.
+- **Run at startup**: optional, off by default. Find it in the settings menu.
 
-DisplayArranger was made with **Sidecar** in mind: if you often connect an iPad, it's a quick way to put it back where you want it.
+DisplayArranger was made with **Sidecar** in mind. macOS often forgets where an iPad was placed when it reconnects. Arrange it once and DisplayArranger puts it back every time it connects.
 
 ## Install
 
@@ -48,6 +49,8 @@ gh attestation verify DisplayArranger-x.y.z.dmg --repo olesollid/DisplayArranger
 - The main display (the one with the menu bar) stays in place; the others are arranged around it. To change which display is the main one, use System Settings.
 - Only the first three additional displays are shown; any more are left as they are. Mirrored displays are ignored.
 - Dynamic and aerial wallpapers, and any picture the app can't read, show a placeholder image instead.
+- A layout is remembered once you arrange the displays, in DisplayArranger or in System Settings. Arrangements made before installing the app aren't known until you move a display once.
+- Displays are recognised by their manufacturer, model and serial number. Two identical displays that don't report a serial number can't be told apart, so their layout isn't restored.
 
 ## Building from source
 
